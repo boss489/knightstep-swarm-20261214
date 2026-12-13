@@ -1,0 +1,21 @@
+# Knightstep Swarm / 나이트스텝
+
+## Art direction (defined before implementation)
+**밤의 배달부 — Midnight Courier.** A tiny enamel-armored courier navigates a midnight-blue tiled dispatch yard, landing on coral and amber moths. Cyan rings show reachable knight-jump destinations; coral target rings and numerals announce the next enemy move. Gold buttons and cream type contrast with ink-blue panels. The courier silhouette, winged moths, board ornament, landing arc, particles, rings, and interface are original vector drawings made in `scripts/Main.gd`; no borrowed game imagery or assets. Short synthesized, decaying two-oscillator tones distinguish jump, stomp, and hit; no third-party audio.
+
+## Play
+- Start on title via the gold button or Enter/Space. Pick one of four replay seeds with left/right or a tap outside the title button.
+- The tutorial freezes the 60-second clock and enemy movement until your first jump. Jump to the indicated moth with **1** or tap its glowing cell.
+- Keys **1–8** correspond clockwise to the eight legal L-shaped landing cells, starting up-left. Mouse and touch select the glowing destination directly. Escape pauses; Enter or the button resumes. A jump has a two-tick (0.5 s) cooldown and can be buffered on its last tick.
+- Stomp **12** moths by landing on them before **60 seconds** (240 fixed ticks at 4 Hz). Start with 3 health; zero health or timeout loses. Stomp grants one tick of protection; a hit grants three ticks of invulnerability. Moths mark their next move for two ticks, then advance toward the courier. At most four can occupy the board; extras spawn on edges every eight ticks. Stomps and survival determine the outcome. Restart from either end screen; the chosen seed reproduces spawns and initial layout.
+- Best completed-run stomp count is stored locally in `user://knightstep_save.json` (Web: browser-local persistent Godot storage). The maximum is 12 because the 12th stomp ends the run. Storage failures warn but do not halt play.
+
+## Run / export
+Open `project.godot` in Godot 4 and press Play. For a local Web preview, serve the `web/` directory over HTTP (not `file://`), e.g. `python3 -m http.server 8767 --directory web`, then open `/index.html` on the local server. Web output is already exported under `web/`; regenerate with `godot --headless --path . --export-release Web web/index.html`. No Git repository or deployment is required.
+
+The Korean font `assets/fonts/NotoSansKR-Regular.ttf` is the Google Fonts `ofl/notosanskr/NotoSansKR[wght].ttf` variable font, renamed locally. SHA-256: `194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252`. The accompanying `assets/fonts/OFL.txt` is byte-identical to Google's `ofl/notosanskr/OFL.txt` (SHA-256 `1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9`); its Adobe/Source copyright notice is the upstream notice, not an unrelated license. Web packaging also includes `web/OFL.txt` as a directly readable copy. Preserve that file when distributing the Web build; the export preset embeds the license in the PCK as well. Runtime glyph checks cover the game's Korean UI terms. All other presentation is original.
+
+## Verified on December 14, 2026 (KST)
+Godot **4.7.2.stable.official.ed1daf0bf**: editor import **exit 0**, `godot --headless --path . --script res://tests/test_game.gd` **75 checks, 0 failures / exit 0**, headless scene launch with `--quit-after 10` **exit 0**, Web release export **exit 0**; no `ERROR`, `SCRIPT ERROR`, or `WARNING` lines in import/export logs. Test coverage includes bounds/blocked cells, all eight jumps, cooldown buffering, tutorial freeze, collision order, shield and invulnerability, enemy telegraph and spawn cap, deadline win/loss, retry/seed reproduction, actual file save/load, and Korean glyphs. Export includes `web/index.html`, `index.js`, `index.pck`, and `index.wasm`.
+
+A real Chromium WebGL preview loaded the exported build at desktop and 390×844 mobile dimensions, with mobile title rendering checked from a canvas capture. Automated browser input could not be confirmed reliably: the browser harness stopped delivering animation-frame callbacks and timed out on native touch dispatch. **Human QA should confirm a full title → tutorial → stomp → win/fail → restart run and touch interaction before publishing.**
